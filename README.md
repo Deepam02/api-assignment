@@ -1,5 +1,7 @@
 # Notes API
 
+**Frontend (demo):** [https://api-assignment-pi.vercel.app/](https://api-assignment-pi.vercel.app/) — a basic static UI built only to satisfy the assignment’s frontend requirements, not a full product experience.
+
 Multi-user REST backend for personal notes with JWT auth, sharing, optional search, and **note version history** (snapshots before each update; list and restore for owners).
 
 ## Stack
