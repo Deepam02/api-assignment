@@ -1,0 +1,11 @@
+# API only — PostgreSQL is external (set DATABASE_URL in .env).
+# Migrations (run once when schema changes): docker compose run --rm api alembic upgrade head
+services:
+  api:
+    build: .
+    container_name: notes-api
+    ports:
+      # host:container — change the left side if 8080 is taken on your machine
+      - "8001:8001"
+    env_file: .env
+    command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8001"]
