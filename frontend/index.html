@@ -1,0 +1,1434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Notes — Epifi</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f7f3ee;
+      --surface: #fefcf8;
+      --surface-warm: #faf6f0;
+      --accent: #7a9e7e;
+      --accent-hover: #6a8f6e;
+      --accent2: #c4846a;
+      --accent2-hover: #b3745a;
+      --text: #3d352e;
+      --text-muted: #8c7d73;
+      --border: #e2d9ce;
+      --danger: #b54a4a;
+      --shadow: rgba(61, 53, 46, 0.08);
+      --shadow-hover: rgba(61, 53, 46, 0.14);
+      --radius: 14px;
+      --radius-sm: 10px;
+      --font-display: "Playfair Display", Georgia, serif;
+      --font-body: "Lora", Georgia, serif;
+      --transition: 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: var(--font-body);
+      font-size: 1rem;
+      line-height: 1.55;
+      color: var(--text);
+      background: var(--bg);
+      background-image:
+        radial-gradient(ellipse 120% 80% at 50% -20%, rgba(196, 132, 106, 0.06), transparent),
+        radial-gradient(ellipse 80% 50% at 100% 100%, rgba(122, 158, 126, 0.05), transparent);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+      html {
+        scroll-behavior: auto;
+      }
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* Auth */
+    #auth-view {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      opacity: 1;
+      transition: opacity var(--transition), transform var(--transition);
+    }
+
+    #auth-view.hidden {
+      display: none;
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 2rem 2rem 1.75rem;
+      box-shadow:
+        0 4px 24px var(--shadow),
+        0 1px 0 rgba(255, 255, 255, 0.8) inset;
+    }
+
+    .auth-card h1 {
+      font-family: var(--font-display);
+      font-weight: 600;
+      font-size: 2rem;
+      margin: 0 0 0.35rem;
+      letter-spacing: -0.02em;
+    }
+
+    .auth-card .tagline {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .auth-tabs {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1.5rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.25rem;
+    }
+
+    .auth-tabs button {
+      flex: 1;
+      font-family: var(--font-body);
+      font-size: 0.95rem;
+      padding: 0.65rem 1rem;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+      transition: color var(--transition), background var(--transition);
+    }
+
+    .auth-tabs button[aria-selected="true"] {
+      color: var(--text);
+      background: var(--surface-warm);
+      font-weight: 600;
+    }
+
+    .auth-tabs button:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .auth-panel {
+      display: none;
+      animation: fadeIn 0.28s ease;
+    }
+
+    .auth-panel.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .field {
+      margin-bottom: 1rem;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 500;
+      margin-bottom: 0.35rem;
+      color: var(--text-muted);
+    }
+
+    .field input {
+      width: 100%;
+      font-family: var(--font-body);
+      font-size: 1rem;
+      padding: 0.7rem 0.85rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: #fff;
+      color: var(--text);
+      transition: border-color var(--transition), box-shadow var(--transition);
+    }
+
+    .field input:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(122, 158, 126, 0.2);
+    }
+
+    .btn {
+      font-family: var(--font-body);
+      font-size: 0.95rem;
+      font-weight: 600;
+      padding: 0.65rem 1.15rem;
+      border-radius: var(--radius-sm);
+      border: none;
+      cursor: pointer;
+      transition: background var(--transition), color var(--transition), transform 0.15s ease, box-shadow var(--transition);
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      width: 100%;
+      margin-top: 0.25rem;
+      padding: 0.75rem;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .error-inline {
+      color: var(--danger);
+      font-size: 0.88rem;
+      margin-top: 0.75rem;
+    }
+
+    /* App shell */
+    #app-view {
+      display: none;
+      min-height: 100vh;
+      flex-direction: column;
+      opacity: 0;
+      animation: appEnter 0.35s ease forwards;
+    }
+
+    #app-view.visible {
+      display: flex;
+    }
+
+    @keyframes appEnter {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .app-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 1.25rem 1.5rem;
+      border-bottom: 1px solid var(--border);
+      background: rgba(254, 252, 248, 0.85);
+      backdrop-filter: blur(8px);
+    }
+
+    .app-header h1 {
+      font-family: var(--font-display);
+      font-weight: 600;
+      font-size: 1.65rem;
+      margin: 0;
+      letter-spacing: -0.02em;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      padding: 0.55rem 1rem;
+    }
+
+    .btn-ghost:hover {
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    .app-main {
+      flex: 1;
+      padding: 1.5rem;
+      max-width: 1200px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      align-items: stretch;
+      margin-bottom: 1.5rem;
+    }
+
+    .search-wrap {
+      flex: 1;
+      min-width: 200px;
+    }
+
+    .search-wrap label {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 0.35rem;
+    }
+
+    .search-wrap input {
+      width: 100%;
+      font-family: var(--font-body);
+      font-size: 1rem;
+      padding: 0.7rem 1rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      transition: border-color var(--transition), box-shadow var(--transition);
+    }
+
+    .search-wrap input:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(122, 158, 126, 0.15);
+    }
+
+    .btn-toggle-create {
+      align-self: flex-end;
+      background: var(--accent2);
+      color: #fff;
+      padding: 0.7rem 1.2rem;
+    }
+
+    .btn-toggle-create:hover {
+      background: var(--accent2-hover);
+    }
+
+    #create-panel {
+      max-height: 0;
+      overflow: hidden;
+      opacity: 0;
+      margin-bottom: 0;
+      transition: max-height 0.35s ease, opacity 0.25s ease, margin-bottom 0.35s ease;
+    }
+
+    #create-panel.open {
+      max-height: 320px;
+      opacity: 1;
+      margin-bottom: 1.5rem;
+    }
+
+    .create-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem 1.35rem;
+      box-shadow: 0 2px 16px var(--shadow);
+    }
+
+    .create-card h2 {
+      font-family: var(--font-display);
+      font-size: 1.2rem;
+      font-weight: 600;
+      margin: 0 0 1rem;
+    }
+
+    .create-row {
+      display: grid;
+      gap: 0.85rem;
+      margin-bottom: 1rem;
+    }
+
+    #create-content {
+      width: 100%;
+      font-family: var(--font-body);
+      font-size: 1rem;
+      padding: 0.65rem 0.85rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: #fff;
+      resize: vertical;
+      min-height: 100px;
+    }
+
+    #create-content:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(122, 158, 126, 0.2);
+    }
+
+    @media (min-width: 640px) {
+      .create-row {
+        grid-template-columns: 1fr 2fr;
+      }
+    }
+
+    .create-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      align-items: center;
+    }
+
+    .btn-secondary {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn-secondary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-outline {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+
+    .btn-outline:hover {
+      border-color: var(--text-muted);
+      color: var(--text);
+    }
+
+    .btn-danger {
+      background: transparent;
+      color: var(--danger);
+      border: 1px solid rgba(181, 74, 74, 0.35);
+    }
+
+    .btn-danger:hover {
+      background: rgba(181, 74, 74, 0.08);
+    }
+
+    .btn-sm {
+      font-size: 0.8rem;
+      padding: 0.45rem 0.75rem;
+    }
+
+    #notes-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 1.25rem;
+    }
+
+    @media (max-width: 599px) {
+      #notes-grid {
+        grid-template-columns: 1fr;
+      }
+      .app-header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .toolbar {
+        flex-direction: column;
+      }
+      .btn-toggle-create {
+        align-self: stretch;
+      }
+    }
+
+    .note-card {
+      background: linear-gradient(165deg, #fffefb 0%, var(--surface) 45%, #faf6f0 100%);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.15rem 1.2rem 1rem;
+      box-shadow:
+        0 2px 8px var(--shadow),
+        0 12px 28px -8px var(--shadow-hover);
+      transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition);
+      animation: cardIn 0.45s ease backwards;
+    }
+
+    @keyframes cardIn {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .note-card:hover {
+      transform: translateY(-3px);
+      box-shadow:
+        0 6px 16px var(--shadow-hover),
+        0 20px 40px -12px rgba(61, 53, 46, 0.12);
+      border-color: rgba(122, 158, 126, 0.35);
+    }
+
+    .note-card.editing {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(122, 158, 126, 0.15), 0 8px 24px var(--shadow-hover);
+    }
+
+    .note-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.5rem;
+      margin-bottom: 0.65rem;
+    }
+
+    .note-title {
+      font-family: var(--font-display);
+      font-size: 1.15rem;
+      font-weight: 600;
+      margin: 0;
+      line-height: 1.3;
+      flex: 1;
+    }
+
+    .note-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+      justify-content: flex-end;
+    }
+
+    .note-body {
+      font-size: 0.92rem;
+      color: var(--text);
+      margin: 0 0 0.75rem;
+      display: -webkit-box;
+      line-clamp: 4;
+      -webkit-line-clamp: 4;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .note-footer {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      border-top: 1px dashed rgba(226, 217, 206, 0.9);
+      padding-top: 0.6rem;
+    }
+
+    .note-card input.note-input-title,
+    .note-card textarea.note-input-content {
+      width: 100%;
+      font-family: var(--font-body);
+      font-size: 0.95rem;
+      padding: 0.5rem 0.6rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: #fff;
+      margin-bottom: 0.5rem;
+    }
+
+    .note-card textarea.note-input-content {
+      min-height: 120px;
+      resize: vertical;
+    }
+
+    .share-panel {
+      margin-top: 0.75rem;
+      padding-top: 0.75rem;
+      border-top: 1px dashed var(--border);
+      display: none;
+    }
+
+    .share-panel.open {
+      display: block;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .share-panel input {
+      width: 100%;
+      font-family: var(--font-body);
+      margin-bottom: 0.5rem;
+      padding: 0.5rem 0.6rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+
+    .share-actions {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    #empty-state {
+      text-align: center;
+      padding: 3rem 1.5rem;
+      color: var(--text-muted);
+      display: none;
+    }
+
+    #empty-state.visible {
+      display: block;
+      animation: fadeIn 0.35s ease;
+    }
+
+    #empty-state p {
+      margin: 0;
+      font-size: 1.05rem;
+    }
+
+    /* Modal */
+    #history-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      background: rgba(61, 53, 46, 0.35);
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.2s ease, visibility 0.2s ease;
+    }
+
+    #history-modal.open {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .modal-dialog {
+      width: 100%;
+      max-width: 520px;
+      max-height: min(85vh, 640px);
+      background: var(--surface);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      box-shadow: 0 24px 48px rgba(61, 53, 46, 0.18);
+      display: flex;
+      flex-direction: column;
+      transform: scale(0.96);
+      opacity: 0;
+      transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+
+    #history-modal.open .modal-dialog {
+      transform: scale(1);
+      opacity: 1;
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem 1.25rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .modal-head h2 {
+      font-family: var(--font-display);
+      font-size: 1.25rem;
+      margin: 0;
+    }
+
+    .modal-body {
+      padding: 1rem 1.25rem;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .version-item {
+      padding: 0.85rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      margin-bottom: 0.65rem;
+      background: var(--surface-warm);
+    }
+
+    .version-item h3 {
+      font-family: var(--font-display);
+      font-size: 0.95rem;
+      margin: 0 0 0.35rem;
+    }
+
+    .version-meta {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-bottom: 0.5rem;
+    }
+
+    .version-content {
+      font-size: 0.85rem;
+      white-space: pre-wrap;
+      word-break: break-word;
+      max-height: 120px;
+      overflow-y: auto;
+    }
+
+    .version-actions {
+      margin-top: 0.5rem;
+    }
+
+    /* Toast */
+    #toast-container {
+      position: fixed;
+      bottom: 1.25rem;
+      right: 1.25rem;
+      z-index: 200;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      max-width: min(360px, calc(100vw - 2rem));
+    }
+
+    .toast {
+      padding: 0.85rem 1rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.9rem;
+      box-shadow: 0 8px 24px var(--shadow-hover);
+      animation: toastIn 0.28s ease;
+    }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .toast.error {
+      background: #fff5f5;
+      border: 1px solid rgba(181, 74, 74, 0.35);
+      color: #5c2a2a;
+    }
+
+    .toast.success {
+      background: #f4faf4;
+      border: 1px solid rgba(122, 158, 126, 0.45);
+      color: #2d4a30;
+    }
+
+    .loading-dots::after {
+      content: "";
+      animation: dots 1.2s steps(4, end) infinite;
+    }
+
+    @keyframes dots {
+      0%, 20% { content: ""; }
+      40% { content: "."; }
+      60% { content: ".."; }
+      80%, 100% { content: "..."; }
+    }
+  </style>
+</head>
+<body>
+  <div id="auth-view">
+    <div class="auth-card">
+      <h1>Your notes</h1>
+      <p class="tagline">A quiet corner for thoughts — warm paper, soft ink.</p>
+      <div class="auth-tabs" role="tablist">
+        <button type="button" id="tab-login" role="tab" aria-selected="true" aria-controls="panel-login">Log in</button>
+        <button type="button" id="tab-register" role="tab" aria-selected="false" aria-controls="panel-register">Register</button>
+      </div>
+      <div id="panel-login" class="auth-panel active" role="tabpanel" aria-labelledby="tab-login">
+        <form id="form-login" novalidate>
+          <div class="field">
+            <label for="login-email">Email</label>
+            <input id="login-email" name="email" type="email" autocomplete="email" required />
+          </div>
+          <div class="field">
+            <label for="login-password">Password</label>
+            <input id="login-password" name="password" type="password" autocomplete="current-password" required />
+          </div>
+          <button type="submit" class="btn btn-primary" id="btn-login">Sign in</button>
+          <p class="error-inline" id="login-error" hidden></p>
+        </form>
+      </div>
+      <div id="panel-register" class="auth-panel" role="tabpanel" aria-labelledby="tab-register" hidden>
+        <form id="form-register" novalidate>
+          <div class="field">
+            <label for="register-email">Email</label>
+            <input id="register-email" name="email" type="email" autocomplete="email" required />
+          </div>
+          <div class="field">
+            <label for="register-password">Password</label>
+            <input id="register-password" name="password" type="password" autocomplete="new-password" required />
+          </div>
+          <button type="submit" class="btn btn-primary" id="btn-register">Create account</button>
+          <p class="error-inline" id="register-error" hidden></p>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div id="app-view">
+    <header class="app-header">
+      <h1>Notes</h1>
+      <button type="button" class="btn btn-ghost" id="btn-logout">Log out</button>
+    </header>
+    <main class="app-main">
+      <div class="toolbar">
+        <div class="search-wrap">
+          <label for="search-input">Search your notes</label>
+          <input type="search" id="search-input" placeholder="Type a keyword…" autocomplete="off" />
+        </div>
+        <button type="button" class="btn btn-toggle-create" id="btn-toggle-create">+ New note</button>
+      </div>
+
+      <div id="create-panel">
+        <div class="create-card">
+          <h2>New note</h2>
+          <form id="form-create">
+            <div class="create-row">
+              <div class="field" style="margin-bottom:0">
+                <label for="create-title">Title</label>
+                <input id="create-title" name="title" required />
+              </div>
+              <div class="field" style="margin-bottom:0">
+                <label for="create-content">Content</label>
+                <textarea id="create-content" name="content" rows="4" required></textarea>
+              </div>
+            </div>
+            <div class="create-actions">
+              <button type="submit" class="btn btn-secondary" id="btn-create">Save note</button>
+              <button type="button" class="btn btn-outline" id="btn-create-clear">Clear</button>
+            </div>
+            <p class="error-inline" id="create-error" hidden></p>
+          </form>
+        </div>
+      </div>
+
+      <div id="empty-state">
+        <p id="empty-state-msg">No notes yet — add your first above.</p>
+      </div>
+      <div id="notes-grid" aria-live="polite"></div>
+    </main>
+  </div>
+
+  <div id="history-modal" role="dialog" aria-modal="true" aria-labelledby="history-title" hidden>
+    <div class="modal-dialog">
+      <div class="modal-head">
+        <h2 id="history-title">Version history</h2>
+        <button type="button" class="btn btn-ghost btn-sm" id="history-close">Close</button>
+      </div>
+      <div class="modal-body" id="history-body"></div>
+    </div>
+  </div>
+
+  <div id="toast-container" aria-live="assertive"></div>
+
+  <script>
+(function () {
+  "use strict";
+
+  const BASE = "https://sea-turtle-app-7d6n3.ondigitalocean.app";
+  const TOKEN_KEY = "notes_jwt";
+
+  const state = {
+    token: null,
+    notes: [],
+    editingId: null,
+    historyNoteId: null,
+    historyVersions: [],
+    shareOpenId: null,
+    createOpen: false,
+    searchQuery: "",
+    searchDebounce: null,
+  };
+
+  const $ = (sel, root) => (root || document).querySelector(sel);
+
+  function getToken() {
+    return localStorage.getItem(TOKEN_KEY);
+  }
+
+  function setToken(t) {
+    if (t) localStorage.setItem(TOKEN_KEY, t);
+    else localStorage.removeItem(TOKEN_KEY);
+    state.token = t;
+  }
+
+  function parseErrorBody(data, status) {
+    if (data == null) return "Request failed (" + status + ")";
+    if (typeof data === "string") return data;
+    if (data.message && typeof data.message === "string") return data.message;
+    if (data.detail != null) {
+      const d = data.detail;
+      if (typeof d === "string") return d;
+      if (Array.isArray(d)) {
+        return d
+          .map(function (x) {
+            if (typeof x === "string") return x;
+            if (x && x.msg) return x.msg;
+            return JSON.stringify(x);
+          })
+          .join("; ");
+      }
+    }
+    try {
+      return JSON.stringify(data);
+    } catch (e) {
+      return "Something went wrong";
+    }
+  }
+
+  async function api(method, path, body, options) {
+    const opts = options || {};
+    const headers = { Accept: "application/json" };
+    const token = getToken();
+    if (token) headers.Authorization = "Bearer " + token;
+    if (body !== undefined && body !== null) {
+      headers["Content-Type"] = "application/json";
+    }
+    const res = await fetch(BASE + path, {
+      method: method,
+      headers: headers,
+      body: body == null ? undefined : JSON.stringify(body),
+    });
+    if (res.status === 204) return null;
+    const text = await res.text();
+    let data = null;
+    if (text) {
+      try {
+        data = JSON.parse(text);
+      } catch (e) {
+        data = { message: text || res.statusText };
+      }
+    }
+    if (!res.ok) {
+      if (res.status === 401 && !opts.skipAuthRedirect) {
+        setToken(null);
+        render();
+      }
+      const err = new Error(parseErrorBody(data, res.status));
+      err.status = res.status;
+      err.body = data;
+      throw err;
+    }
+    return data;
+  }
+
+  function showToast(message, type) {
+    const container = $("#toast-container");
+    const el = document.createElement("div");
+    el.className = "toast " + (type === "success" ? "success" : "error");
+    el.textContent = message;
+    container.appendChild(el);
+    setTimeout(function () {
+      el.style.opacity = "0";
+      el.style.transform = "translateY(6px)";
+      el.style.transition = "opacity 0.25s ease, transform 0.25s ease";
+      setTimeout(function () {
+        el.remove();
+      }, 280);
+    }, 4200);
+  }
+
+  function formatDate(iso) {
+    if (!iso) return "";
+    const d = new Date(iso);
+    if (isNaN(d.getTime())) return iso;
+    return d.toLocaleString(undefined, {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+  }
+
+  function switchAuthTab(which) {
+    const loginTab = $("#tab-login");
+    const regTab = $("#tab-register");
+    const loginPanel = $("#panel-login");
+    const regPanel = $("#panel-register");
+    const isLogin = which === "login";
+    loginTab.setAttribute("aria-selected", isLogin ? "true" : "false");
+    regTab.setAttribute("aria-selected", isLogin ? "false" : "true");
+    loginPanel.classList.toggle("active", isLogin);
+    regPanel.classList.toggle("active", !isLogin);
+    loginPanel.hidden = !isLogin;
+    regPanel.hidden = isLogin;
+    $("#login-error").hidden = true;
+    $("#register-error").hidden = true;
+  }
+
+  function renderAuth() {
+    const token = getToken();
+    const authView = $("#auth-view");
+    const appView = $("#app-view");
+    if (token) {
+      authView.classList.add("hidden");
+      appView.classList.add("visible");
+    } else {
+      authView.classList.remove("hidden");
+      appView.classList.remove("visible");
+    }
+  }
+
+  function renderNotes() {
+    const grid = $("#notes-grid");
+    const empty = $("#empty-state");
+    grid.innerHTML = "";
+    const notes = state.notes || [];
+    if (!notes.length) {
+      empty.classList.add("visible");
+      const msg = $("#empty-state-msg");
+      if (msg) {
+        msg.textContent = (state.searchQuery || "").trim()
+          ? "No notes match your search."
+          : "No notes yet — add your first above.";
+      }
+    } else {
+      empty.classList.remove("visible");
+    }
+    notes.forEach(function (note, index) {
+      var titleInput = null;
+      var contentTa = null;
+
+      const card = document.createElement("article");
+      card.className = "note-card" + (state.editingId === note.id ? " editing" : "");
+      card.style.animationDelay = Math.min(index * 0.05, 0.4) + "s";
+      card.dataset.noteId = note.id;
+
+      const header = document.createElement("div");
+      header.className = "note-header";
+
+      if (state.editingId === note.id) {
+        titleInput = document.createElement("input");
+        titleInput.className = "note-input-title";
+        titleInput.value = note.title || "";
+        titleInput.setAttribute("aria-label", "Title");
+        header.appendChild(titleInput);
+      } else {
+        const h = document.createElement("h2");
+        h.className = "note-title";
+        h.textContent = note.title || "(Untitled)";
+        header.appendChild(h);
+      }
+
+      const actions = document.createElement("div");
+      actions.className = "note-actions";
+
+      function mkBtn(label, className, onClick) {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "btn btn-sm " + className;
+        b.textContent = label;
+        b.addEventListener("click", function (e) {
+          e.stopPropagation();
+          onClick();
+        });
+        return b;
+      }
+
+      if (state.editingId !== note.id) {
+        actions.appendChild(
+          mkBtn("Edit", "btn-outline", function () {
+            state.editingId = note.id;
+            state.shareOpenId = null;
+            render();
+          })
+        );
+        actions.appendChild(
+          mkBtn("History", "btn-outline", function () {
+            openHistory(note.id);
+          })
+        );
+        actions.appendChild(
+          mkBtn("Share", "btn-outline", function () {
+            state.shareOpenId = state.shareOpenId === note.id ? null : note.id;
+            render();
+          })
+        );
+        actions.appendChild(
+          mkBtn("Delete", "btn-danger", function () {
+            deleteNote(note.id);
+          })
+        );
+      } else {
+        actions.appendChild(
+          mkBtn("Save", "btn-secondary", function () {
+            saveEdit(note.id, titleInput, contentTa);
+          })
+        );
+        actions.appendChild(
+          mkBtn("Cancel", "btn-outline", function () {
+            state.editingId = null;
+            render();
+          })
+        );
+      }
+      header.appendChild(actions);
+      card.appendChild(header);
+
+      if (state.editingId === note.id) {
+        contentTa = document.createElement("textarea");
+        contentTa.className = "note-input-content";
+        contentTa.value = note.content || "";
+        contentTa.setAttribute("aria-label", "Content");
+        card.appendChild(contentTa);
+        const err = document.createElement("p");
+        err.className = "error-inline";
+        err.id = "edit-error-" + note.id;
+        err.hidden = true;
+        card.appendChild(err);
+      } else {
+        const body = document.createElement("p");
+        body.className = "note-body";
+        body.textContent = note.content || "";
+        card.appendChild(body);
+        card.addEventListener("click", function (e) {
+          if (e.target.closest("button") || e.target.closest(".share-panel")) return;
+          state.editingId = note.id;
+          state.shareOpenId = null;
+          render();
+        });
+      }
+
+      const footer = document.createElement("div");
+      footer.className = "note-footer";
+      footer.textContent = "Created " + formatDate(note.created_at);
+      card.appendChild(footer);
+
+      const sharePanel = document.createElement("div");
+      sharePanel.className = "share-panel" + (state.shareOpenId === note.id ? " open" : "");
+      const shareEmail = document.createElement("input");
+      shareEmail.type = "email";
+      shareEmail.placeholder = "Recipient email";
+      shareEmail.setAttribute("aria-label", "Share with email");
+      const shareErr = document.createElement("p");
+      shareErr.className = "error-inline";
+      shareErr.hidden = true;
+      const shareRow = document.createElement("div");
+      shareRow.className = "share-actions";
+      const shareSend = document.createElement("button");
+      shareSend.type = "button";
+      shareSend.className = "btn btn-sm btn-secondary";
+      shareSend.textContent = "Send invite";
+      shareSend.addEventListener("click", function () {
+        shareNote(note.id, shareEmail.value.trim(), shareErr);
+      });
+      const shareCancel = document.createElement("button");
+      shareCancel.type = "button";
+      shareCancel.className = "btn btn-sm btn-outline";
+      shareCancel.textContent = "Cancel";
+      shareCancel.addEventListener("click", function () {
+        state.shareOpenId = null;
+        render();
+      });
+      shareRow.appendChild(shareSend);
+      shareRow.appendChild(shareCancel);
+      sharePanel.appendChild(shareEmail);
+      sharePanel.appendChild(shareErr);
+      sharePanel.appendChild(shareRow);
+      card.appendChild(sharePanel);
+
+      grid.appendChild(card);
+    });
+  }
+
+  function render() {
+    renderAuth();
+    if (!getToken()) return;
+    renderNotes();
+    $("#create-panel").classList.toggle("open", state.createOpen);
+  }
+
+  async function loadNotes() {
+    const q = (state.searchQuery || "").trim();
+    try {
+      const path = q ? "/search?q=" + encodeURIComponent(q) : "/notes?limit=500";
+      const data = await api("GET", path);
+      state.notes = Array.isArray(data) ? data : [];
+      render();
+    } catch (e) {
+      showToast(e.message || "Could not load notes", "error");
+    }
+  }
+
+  async function deleteNote(id) {
+    try {
+      await api("DELETE", "/notes/" + id);
+      showToast("Note deleted", "success");
+      if (state.editingId === id) state.editingId = null;
+      if (state.shareOpenId === id) state.shareOpenId = null;
+      await loadNotes();
+    } catch (e) {
+      showToast(e.message || "Delete failed", "error");
+    }
+  }
+
+  async function shareNote(id, email, errEl) {
+    errEl.hidden = true;
+    if (!email) {
+      errEl.textContent = "Enter an email address.";
+      errEl.hidden = false;
+      return;
+    }
+    try {
+      await api("POST", "/notes/" + id + "/share", { share_with_email: email });
+      showToast("Note shared", "success");
+      state.shareOpenId = null;
+      render();
+    } catch (e) {
+      errEl.textContent = e.message || "Share failed";
+      errEl.hidden = false;
+    }
+  }
+
+  async function saveEdit(id, titleInput, contentTa) {
+    const errEl = $("#edit-error-" + id);
+    if (errEl) errEl.hidden = true;
+    const title = (titleInput && titleInput.value) ? titleInput.value.trim() : "";
+    const content = (contentTa && contentTa.value) ? contentTa.value.trim() : "";
+    if (!title || !content) {
+      if (errEl) {
+        errEl.textContent = "Title and content cannot be empty.";
+        errEl.hidden = false;
+      }
+      return;
+    }
+    try {
+      await api("PUT", "/notes/" + id, { title: title, content: content });
+      showToast("Note saved", "success");
+      state.editingId = null;
+      await loadNotes();
+    } catch (e) {
+      if (errEl) {
+        errEl.textContent = e.message || "Save failed";
+        errEl.hidden = false;
+      } else {
+        showToast(e.message || "Save failed", "error");
+      }
+    }
+  }
+
+  async function openHistory(noteId) {
+    const modal = $("#history-modal");
+    const body = $("#history-body");
+    body.innerHTML = '<p class="loading-dots">Loading history</p>';
+    modal.hidden = false;
+    modal.classList.add("open");
+    state.historyNoteId = noteId;
+    try {
+      const versions = await api("GET", "/notes/" + noteId + "/history");
+      state.historyVersions = Array.isArray(versions) ? versions : [];
+      body.innerHTML = "";
+      if (!state.historyVersions.length) {
+        body.innerHTML = "<p>No past versions yet. Versions appear when you edit a note.</p>";
+        return;
+      }
+      state.historyVersions.forEach(function (v) {
+        const item = document.createElement("div");
+        item.className = "version-item";
+        const h3 = document.createElement("h3");
+        h3.textContent = v.title || "(Untitled)";
+        const meta = document.createElement("div");
+        meta.className = "version-meta";
+        meta.textContent = "Version " + v.version_num + " · " + formatDate(v.saved_at);
+        const pre = document.createElement("div");
+        pre.className = "version-content";
+        pre.textContent = v.content || "";
+        const va = document.createElement("div");
+        va.className = "version-actions";
+        const restoreBtn = document.createElement("button");
+        restoreBtn.type = "button";
+        restoreBtn.className = "btn btn-sm btn-outline";
+        restoreBtn.textContent = "Restore this version";
+        restoreBtn.addEventListener("click", function () {
+          restoreVersion(noteId, v.version_num);
+        });
+        va.appendChild(restoreBtn);
+        item.appendChild(h3);
+        item.appendChild(meta);
+        item.appendChild(pre);
+        item.appendChild(va);
+        body.appendChild(item);
+      });
+    } catch (e) {
+      body.innerHTML = "";
+      const p = document.createElement("p");
+      p.className = "error-inline";
+      p.style.display = "block";
+      p.textContent = e.message || "Could not load history";
+      body.appendChild(p);
+    }
+  }
+
+  function closeHistory() {
+    const modal = $("#history-modal");
+    modal.classList.remove("open");
+    modal.hidden = true;
+    state.historyNoteId = null;
+    state.historyVersions = [];
+    $("#history-body").innerHTML = "";
+  }
+
+  async function restoreVersion(noteId, versionNum) {
+    try {
+      await api("POST", "/notes/" + noteId + "/restore/" + versionNum);
+      showToast("Version restored", "success");
+      closeHistory();
+      await loadNotes();
+    } catch (e) {
+      showToast(e.message || "Restore failed", "error");
+    }
+  }
+
+  function debouncedSearch() {
+    if (state.searchDebounce) clearTimeout(state.searchDebounce);
+    state.searchDebounce = setTimeout(function () {
+      loadNotes();
+    }, 300);
+  }
+
+  /* Events */
+  $("#tab-login").addEventListener("click", function () {
+    switchAuthTab("login");
+  });
+  $("#tab-register").addEventListener("click", function () {
+    switchAuthTab("register");
+  });
+
+  $("#form-login").addEventListener("submit", async function (e) {
+    e.preventDefault();
+    const err = $("#login-error");
+    err.hidden = true;
+    const email = $("#login-email").value.trim();
+    const password = $("#login-password").value;
+    const btn = $("#btn-login");
+    btn.disabled = true;
+    try {
+      const data = await api("POST", "/login", { email: email, password: password }, { skipAuthRedirect: true });
+      if (data && data.access_token) {
+        setToken(data.access_token);
+        $("#login-email").value = "";
+        $("#login-password").value = "";
+        render();
+        await loadNotes();
+        showToast("Welcome back", "success");
+      } else {
+        err.textContent = "Unexpected response from server.";
+        err.hidden = false;
+      }
+    } catch (ex) {
+      err.textContent = ex.message || "Login failed";
+      err.hidden = false;
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  $("#form-register").addEventListener("submit", async function (e) {
+    e.preventDefault();
+    const err = $("#register-error");
+    err.hidden = true;
+    const email = $("#register-email").value.trim();
+    const password = $("#register-password").value;
+    const btn = $("#btn-register");
+    btn.disabled = true;
+    try {
+      await api("POST", "/register", { email: email, password: password }, { skipAuthRedirect: true });
+      showToast("Account created — you can sign in now.", "success");
+      $("#register-email").value = "";
+      $("#register-password").value = "";
+      switchAuthTab("login");
+    } catch (ex) {
+      err.textContent = ex.message || "Registration failed";
+      err.hidden = false;
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  $("#btn-logout").addEventListener("click", function () {
+    setToken(null);
+    state.notes = [];
+    state.editingId = null;
+    state.shareOpenId = null;
+    state.createOpen = false;
+    state.searchQuery = "";
+    $("#search-input").value = "";
+    closeHistory();
+    render();
+    showToast("Signed out", "success");
+  });
+
+  $("#btn-toggle-create").addEventListener("click", function () {
+    state.createOpen = !state.createOpen;
+    render();
+  });
+
+  $("#form-create").addEventListener("submit", async function (e) {
+    e.preventDefault();
+    const err = $("#create-error");
+    err.hidden = true;
+    const title = $("#create-title").value.trim();
+    const content = $("#create-content").value.trim();
+    if (!title || !content) {
+      err.textContent = "Title and content are required.";
+      err.hidden = false;
+      return;
+    }
+    try {
+      await api("POST", "/notes", { title: title, content: content });
+      $("#create-title").value = "";
+      $("#create-content").value = "";
+      showToast("Note created", "success");
+      await loadNotes();
+    } catch (ex) {
+      err.textContent = ex.message || "Could not create note";
+      err.hidden = false;
+    }
+  });
+
+  $("#btn-create-clear").addEventListener("click", function () {
+    $("#create-title").value = "";
+    $("#create-content").value = "";
+    $("#create-error").hidden = true;
+  });
+
+  $("#search-input").addEventListener("input", function () {
+    state.searchQuery = this.value;
+    debouncedSearch();
+  });
+
+  $("#history-close").addEventListener("click", closeHistory);
+  $("#history-modal").addEventListener("click", function (e) {
+    if (e.target === $("#history-modal")) closeHistory();
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && $("#history-modal").classList.contains("open")) closeHistory();
+  });
+
+  /* Init */
+  if (getToken()) {
+    render();
+    loadNotes();
+  } else {
+    render();
+  }
+})();
+  </script>
+</body>
+</html>
